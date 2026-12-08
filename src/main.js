@@ -134,6 +134,7 @@ function resizeCanvas() {
 function initInput(type, min, max, value, step, classes = [], onEvent = null, callback = null) {
   const input = document.createElement("input");
   input.type = type;
+  input.enterKeyHint = "done"; // su mobile: "Fine" invece di "Avanti"
   input.min = min;
   input.max = max;
   input.value = value;
@@ -389,6 +390,14 @@ function evenlyDistributedMaxK() {
 const THETA_STEP = 5;
 const K_STEP = 0.05;
 
+function inForm(input) {
+  const form = document.createElement("form");
+  form.style.display = "contents"; // non altera il layout
+  form.addEventListener("submit", (e) => e.preventDefault()); // niente reload
+  form.appendChild(input);
+  return form;
+}
+
 function setPlanes({planes, kValues, theta, options, dropmenu}) {
   const planesMap = new Map();
   for (let i = 0; i < planes.length; i++) {
@@ -413,12 +422,12 @@ function setPlanes({planes, kValues, theta, options, dropmenu}) {
 
     const thetaInput = initInput("number", 0, 360, rotationState.angle, THETA_STEP, "theta-input");
 
-    planeHeader.appendChild(thetaInput);
+    planeHeader.appendChild(inForm(thetaInput));
 
     const maxK = evenlyDistributedMaxK();
     const kInput = initInput("number", -maxK, +maxK, rotationState.k, K_STEP, "k-input");
 
-    planeHeader.appendChild(kInput);
+    planeHeader.appendChild(inForm(kInput));
 
     rotationPlane.appendChild(planeHeader);
 
@@ -446,6 +455,7 @@ function setKInputs({planes, kValues, kInputs}) {
         APP.initialTime = Date.now();
         APP.kValues = kValues;
         updateAndRender();
+        input.blur();
       }
     });
   });
