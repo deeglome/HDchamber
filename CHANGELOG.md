@@ -226,17 +226,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-demo] - 2024-08-21
 
+## EXTERNAL
+
+### Added
+
+- **Shape selector**: added a dropdown menu to dynamically select the geometric shape to visualize.
+
+- **Projection mode switch**: introduced the ability to switch between orthogonal and perspective projection.
+
+- **Supported geometries**: added support for Hypercubes, Simplexes, Hyperspheres, Tori and Orthoplexes.
+
+- **Higher-dimensional visualization**: introduced rendering of multidimensional vertices and edges, with depth-based shading and color mapping based on higher-dimensional coordinates.
+
+- **Coordinate legend**: added a W-coordinate legend to help interpret the rendered geometry.
+
+- **Projection mode button**: introduced projection mode button with its icon.
+
+- **Responsive layout**: reorganized the interface and added basic responsiveness for smaller screens.
+
+### Changed
+
+- **Application layout**: replaced the previous interface with a new HDchamber-branded layout, including a toolbar, shape selector and rendering area.
+
+- **Rotation handler icon**: improved rotation handler icon.
+
+## INTERNAL
+
+### Added
+
+- **Geometric library (`geolib.js`)**: introduced a dedicated module containing the mathematical and geometric core of the application, separated from GUI and application logic.
+
+- **Generalized `PointND` class**: introduced a unified representation of points in arbitrary dimensions, replacing the previous dimension-specific point classes.
+
+- **`Matrix` class**: introduced a collection of matrix utilities for translations, scaling and rotations in arbitrary dimensions.
+
+- **N-dimensional rotation generation**: implemented the automatic generation of elementary rotation matrices for every coordinate plane.
+
+- **`MeshND` class**: introduced a generalized mesh representation based on vertices and edges, together with operations for transformations, dimension extension and rendering.
+
+- **`SegmentND` class**: introduced an N-dimensional segment representation with projection and rendering capabilities.
+
+- **Automatic geometry generation**:
+  - `Hypercube`: generates hypercubes in arbitrary dimensions.
+  - `Simplex`: recursively generates simplexes in arbitrary dimensions.
+  - `Hypersphere`: recursively generates hyperspheres through lower-dimensional sections.
+  - `Orthoplex`: generates orthoplexes using the hypersphere construction.
+  - `Torus`: introduces a generalized torus construction.
+
+- **Geometric transformations**: added support for applying sequences of transformations to points, segments and meshes.
+
+- **Recursive projection**: implemented dimensional reduction through successive projections, supporting orthogonal and perspective modes.
+
+- **Mesh metadata (`info.json`)**: added descriptive and geometric information for several four-dimensional polytopes and shapes.
+
+- **Development configuration**: added a VS Code launch configuration for debugging the application in Chrome.
+
+### Changed
+
+- **Rendering architecture**: moved rendering and geometric operations into `geolib.js`, leaving `app.js` responsible for application state, GUI interactions and animation.
+
+- **Rotation handling**: replaced explicitly defined four-dimensional rotation matrices with a generalized matrix-generation approach.
+
+- **Point representation**: replaced the inheritance-based `Point1D`, `Point2D`, `Point3D` and `Point4D` hierarchy with the dimension-independent `PointND` class.
+
+- **Projection pipeline**: replaced the previous collection of dimension-specific projection functions with a recursive projection method.
+
+- **Mesh construction**: replaced manually defined geometric figures with procedural constructors.
+
+## [0.0.1] - 2024-06-23
+
 ### Added
 
 - Everything!
 
-[unreleased]: https://github.com/dastroort/hdchamber/compare/v1.5.2-beta...HEAD
-[1.5.2-beta]: https://github.com/dastroort/hdchamber/compare/v1.5.1-beta...v1.5.2-beta
-[1.5.1-beta]: https://github.com/dastroort/hdchamber/compare/v1.5.0-beta...v1.5.1-beta
-[1.5.0-beta]: https://github.com/dastroort/hdchamber/compare/v1.4.1-beta...v1.5.0-beta
-[1.4.1-beta]: https://github.com/dastroort/hdchamber/compare/v1.4.0-beta...v1.4.1-beta
-[1.4.0-beta]: https://github.com/dastroort/hdchamber/compare/v1.3.0-alpha...v1.4.0-beta
-[1.3.0-alpha]: https://github.com/dastroort/hdchamber/compare/v1.2.0-alpha...v1.3.0-alpha
-[1.2.0-alpha]: https://github.com/dastroort/hdchamber/compare/v1.1.0-alpha...v1.2.0-alpha
-[1.1.0-alpha]: https://github.com/dastroort/hdchamber/compare/v1.0.0...v1.1.0-alpha
-[1.0.0-demo]: https://github.com/dastroort/hdchamber/releases/tag/v1.0.0
+[unreleased]: https://github.com/deeglome/HDchamber/compare/v1.5.2-beta...HEAD
+[1.5.2-beta]: https://github.com/deeglome/HDchamber/compare/v1.5.1-beta...v1.5.2-beta
+[1.5.1-beta]: https://github.com/deeglome/HDchamber/compare/v1.5.0-beta...v1.5.1-beta
+[1.5.0-beta]: https://github.com/deeglome/HDchamber/compare/v1.4.1-beta...v1.5.0-beta
+[1.4.1-beta]: https://github.com/deeglome/HDchamber/compare/v1.4.0-beta...v1.4.1-beta
+[1.4.0-beta]: https://github.com/deeglome/HDchamber/compare/v1.3.0-alpha...v1.4.0-beta
+[1.3.0-alpha]: https://github.com/deeglome/HDchamber/compare/v1.2.0-alpha...v1.3.0-alpha
+[1.2.0-alpha]: https://github.com/deeglome/HDchamber/compare/v1.1.0-alpha...v1.2.0-alpha
+[1.1.0-alpha]: https://github.com/deeglome/HDchamber/compare/v1.0.0...v1.1.0-alpha
+[1.0.0-demo]: https://github.com/deeglome/HDchamber/compare/v0.0.1...v1.0.0
+[0.0.1]: https://github.com/deeglome/HDchamber/releases/tag/v0.0.1
