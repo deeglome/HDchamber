@@ -9,6 +9,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ...
 
+## [2.0.0-pre-alpha.1] - 2026-09-11
+
+## EXTERNAL
+
+#### Added
+- **New geometries:** added Hyperspherinder and Hypercone.
+- **Wireframe variants:** added lighter `Low` versions of Hypersphere, Hypertorus, Hyperspherinder and Hypercone.
+- **Generalized cross sections:** any hyperplane can now be defined by its normal and offset, with Off, Absolute and Relative modes.
+- **Hyperplane animation:** added animated transitions between two hyperplanes, with adjustable duration.
+- **Mouse controls:** the view can now be orbited and zoomed directly with the mouse.
+- **Camera panel:** added controls for the distance (ρ) and angles of each camera in the chain.
+- **Developer Mode:** added an on-screen panel showing the internal application state.
+
+#### Changed
+- **Rendering system:** replaced the 2D canvas renderer with a Three.js (WebGL) pipeline.
+- **User interface:** redesigned and reorganized the GUI, with a new color theme, logo and icons.
+- **Rotation controls:** each plane now has an absolute angle (slider and input) and a speed factor, replacing the browser prompts. Speed limits now depend on the number of dimensions.
+- **Dimension controls:** replaced the browser prompt with a numeric input (2D to 6D).
+- **Color mapping:** now an optional mode, available from 4D, with a new palette and a legend showing minimum, middle and maximum values.
+- **Coordinate axes:** each axis now has its own color.
+- **Torus naming:** renamed Torus to Hypertorus, including the wiki entries.
+
+#### Removed
+- **Last-coordinate mode:** coordinate values are no longer shown next to the vertices.
+- **Vertex markers and axis labels:** points on vertices and axis names are no longer drawn.
+- **Hyperplane equation:** the separate equation readout has been replaced by the editable hyperplane inputs.
+- **Cross-section overlay:** the original mesh is no longer shown faded behind the section.
+
+#### Known issues
+- **Pause:** while paused, the view does not refresh after camera, zoom or parameter changes.
+- **Wireframe cross sections:** `Low` variants have no faces, so their cross sections are empty.
+- **Missing wiki pages:** Hyperspherinder and Hypercone show the default wiki page.
+
+## INTERNAL
+
+#### Added
+- **HyperDC:** introduced a C++ geometry backend using Eigen, replacing `geolib.js` and `cross-section.js` with `render.js`.
+- **WebAssembly integration:** added Emscripten bindings to expose the C++ engine to JavaScript.
+- **HyperCamera:** introduced a generalized camera based on hyperspherical coordinates and transformation matrices.
+- **Camera Chain:** added a pipeline of cameras that progressively projects geometries down to 3D.
+- **Geometry classes:** implemented vertex, edge and face generation for the geometries in C++.
+- **Dependencies:** added `three`, `popmotion` and `vite`.
+
+#### Changed
+- **Renamed** `app.js` in `main.js`.
+- **Cross-section implementation:** moved the geometric computations into the C++ backend.
+- **Rendering integration:** adapted the JavaScript layer to consume geometry and projection results from WebAssembly.
+- **Build system:** migrated to Vite, with a Makefile for the WebAssembly build. Building from source now requires Eigen and Emscripten.
+- **Code organization:** moved sources into `src/` and static assets into `public/`.
+
+#### Removed
+- **Unused dependency:** removed `globals`.
+- **Old modules** such as `geolib.js` and `cross-section.js`
+
+### Documentation and Licensing
+- **Documentation:** updated the README and development instructions.
+- **Code documentation:** added Doxygen comments for HyperCamera.
+- **Copyright notices:** added AGPL headers with the author's copyright to source files.
+- **License:** changed from BSD 2-Clause to GNU AGPL v3.0 or later.
+
 ## [1.5.2-beta] - 2026-02-01
 
 ## EXTERNAL
@@ -299,7 +359,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Everything!
 
-[unreleased]: https://github.com/deeglome/HDchamber/compare/v1.5.2-beta...HEAD
+[unreleased]: https://github.com/deeglome/HDchamber/compare/v2.0.0-pre-alpha.1...HEAD
+[2.0.0-pre-alpha.1]: https://github.com/deeglome/HDchamber/compare/v1.5.2-beta...v2.0.0-pre-alpha.1
 [1.5.2-beta]: https://github.com/deeglome/HDchamber/compare/v1.5.1-beta...v1.5.2-beta
 [1.5.1-beta]: https://github.com/deeglome/HDchamber/compare/v1.5.0-beta...v1.5.1-beta
 [1.5.0-beta]: https://github.com/deeglome/HDchamber/compare/v1.4.1-beta...v1.5.0-beta
