@@ -265,6 +265,28 @@ std::vector<PointND> sample_cartesian_domain(int n, const std::vector<float>& st
     return cloud;
 }
 
+PointND hyperspherical_map(const PointND& s){
+    int n = s.size();
+    if(n==1) return s;
+
+    PointND x = s(0) * PointND::Ones(n);
+
+    for(int j=1; j<n; j++)
+        x(0) *= std::cos(s(j));
+
+    for(int i=1; i<n-1; i++){
+        x(i) *= std::sin(s(i));
+
+        for(int j=i+1; j<n; j++){
+            x(i) *= std::cos(s(j));
+        }
+    }
+
+    x(n-1) *= std::sin(s(n-1));
+    
+    return x;
+}
+
 class SegmentND {
     public:
         PointND start;
