@@ -224,6 +224,47 @@ PointND apply_cam_chain(const PointND& p, const vector<Hyper::HyperCam>& cam_cha
     return q;
 }
 
+std::vector<PointND> sample_cartesian_domain(int n, const std::vector<float>& start, const std::vector<float>& end, const std::vector<float>& step, PointND (*transform)(const PointND&) = nullptr){
+    if (n <= 0 || start.size() != n || end.size() != n || step.size() != n)
+        throw std::invalid_argument("Invalid dimensions");
+
+    for (int i = 0; i < n; ++i) {
+        if (step[i] <= 0 || end[i] < start[i])
+            throw std::invalid_argument("Invalid sampling interval");
+    }
+
+    std::vector<PointND> cloud;
+    std::vector<int> index(n,0);
+    std::vector<int> count(n,0);
+
+    for(int i=0; i<n; ++i)
+        count[i] = 1 + static_cast<int>(std::floor((end[i] - start[i]) / step[i]));
+
+    while (true) {
+        PointND p(n);
+
+        for (int i = 0; i < n; ++i){
+            p(i) = start[i] + index[i] * step[i];
+        }
+
+        if(transform)
+            p = transform(p);
+        cloud.push_back(p);
+        int k = n - 1;
+
+        while (k >= 0) {
+            index[k]++;
+            if (index[k] < count[k])
+                break;
+            index[k] = 0;
+            --k;
+        }
+        if (k < 0)
+            break;
+    }
+    return cloud;
+}
+
 class SegmentND {
     public:
         PointND start;
