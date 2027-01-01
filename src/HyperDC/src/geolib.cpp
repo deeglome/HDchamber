@@ -23,6 +23,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 #include <thread>
 #include <cmath>
 #include <optional>
+#include <map>
+#include <set>
 #include "../include/HyperCam.h"
 
 using namespace std;
@@ -224,7 +226,18 @@ PointND apply_cam_chain(const PointND& p, const vector<Hyper::HyperCam>& cam_cha
     return q;
 }
 
-std::vector<PointND> sample_cartesian_domain(int n, const std::vector<float>& start, const std::vector<float>& end, const std::vector<float>& step, PointND (*transform)(const PointND&) = nullptr){
+using GridIndex = std::vector<int>;
+using Topology = GridIndex (*)(GridIndex index, const GridIndex& count);
+
+bool advance(GridIndex& index, const GridIndex& count){
+    for(int k = index.size()-1; k >= 0; --k){
+        if(++index[k] < count[k]) return true;
+        index[k] = 0;
+    }
+    return false;
+}
+
+std::vector<PointND> sample_cartesian_domain(int n, const std::vector<float>& start, const std::vector<float>& end, const std::vector<float>& step, PointND (*transform)(const PointND&) = nullptr, bool (*predicate)(const PointND&) = nullptr){
     if (n <= 0 || start.size() != n || end.size() != n || step.size() != n)
         throw std::invalid_argument("Invalid dimensions");
 
@@ -240,28 +253,19 @@ std::vector<PointND> sample_cartesian_domain(int n, const std::vector<float>& st
     for(int i=0; i<n; ++i)
         count[i] = 1 + static_cast<int>(std::floor((end[i] - start[i]) / step[i]));
 
-    while (true) {
+    do {
         PointND p(n);
 
         for (int i = 0; i < n; ++i){
             p(i) = start[i] + index[i] * step[i];
         }
 
-        if(transform)
-            p = transform(p);
-        cloud.push_back(p);
-        int k = n - 1;
-
-        while (k >= 0) {
-            index[k]++;
-            if (index[k] < count[k])
-                break;
-            index[k] = 0;
-            --k;
+        if(!predicate || predicate(p)){
+            if(transform)
+                p = transform(p);
+            cloud.push_back(p);
         }
-        if (k < 0)
-            break;
-    }
+    } while(advance(index, count));
     return cloud;
 }
 
@@ -904,6 +908,62 @@ class AxesND : public GeometryND {
         }
 
 };
+
+GeometryND sample_cartesian_domain(int n, const std::vector<float>& start, const std::vector<float>& end, const std::vector<float>& step,
+        Topology topology,
+        PointND (*transform)(const PointND&) = nullptr,
+        bool (*predicate)(const PointND&) = nullptr){
+    
+    if (n <= 0 || start.size() != n || end.size() != n || step.size() != n)
+        throw std::invalid_argument("Invalid dimensions");
+
+    for (int i = 0; i < n; ++i) {
+        if (step[i] <= 0 || end[i] < start[i])
+            throw std::invalid_argument("Invalid sampling interval");
+    }
+
+    GridIndex count(n), index(n,0);
+    for(int i=0; i<n; ++i)
+        count[i] = 1 + static_cast<int>(std::floor((end[i]-start[i])/step[i]));
+
+    std::vector<PointND> verts;
+    std::map<GridIndex,int> id;
+
+    // verts
+    do {
+        if(topology(index, count) != index) continue;
+        PointND p(n);
+        for(int i=0; i<n; ++i)
+            p(i) = start[i] + index[i]*step[i];
+        if(predicate && !predicate(p)) continue;
+        id[index] = verts.size();
+        verts.push_back(transform ? transform(p) : p);
+    } while(advance(index, count));
+
+    std::set<std::pair<int,int>> edges;
+    index.assign(n,0);
+
+    // edges
+    do {
+        auto a = id.find(topology(index, count));
+        for(int d=0; d<n; ++d){
+            GridIndex next = index;
+            ++next[d];
+            auto b = id.find(topology(next, count));
+            if(a != id.end() && b != id.end() && a->second != b->second)
+                edges.insert(std::minmax(a->second, b->second));
+        }
+    } while(advance(index, count));
+
+    int dim = verts.empty() ? n : verts.front().size();
+
+    std::vector<SegmentND> segments;
+    segments.reserve(edges.size());
+    for (auto [a, b] : edges)
+        segments.push_back({verts[a], verts[b]});
+    
+    return GeometryND(dim, verts, segments);
+}
 
 class Hypercube : public GeometryND {
     public:
