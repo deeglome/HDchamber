@@ -1355,12 +1355,12 @@ class Hypersphere : public GeometryND {
     public:
         vector<float> center;
         float radius;
-        int subdivs;
+        std::vector<int> subdivs;
 
-        Hypersphere(int n, vector<float> center, float radius, int subdivs) : GeometryND(
+        Hypersphere(int n, vector<float> center, float radius, std::vector<int> subdivs) : GeometryND(
             n,
-            hypersphere(n, radius, subdivs).verts,
-            hypersphere(n, radius, subdivs).edges,
+            sample_hypersphere(n, radius, subdivs).verts,
+            sample_hypersphere(n, radius, subdivs).edges,
             {} // Non servono le facce, la sezione ha una forma analitica chiusa!
         ) {
             this->center = vector<float>(n, 0.0f); 
@@ -1447,7 +1447,7 @@ class Hypersphere : public GeometryND {
         // correctly for ANY GeometryND made of verts/edges — including this
         // one — because it operates generically on the mesh returned here.
         // -----------------------------------------------------------------
-        GeometryND get_absolute_cross_section(vector<float> n_vec, float d) override {
+        /*GeometryND get_absolute_cross_section(vector<float> n_vec, float d) override {
             if ((int)n_vec.size() != this->n)
                 throw invalid_argument("Normal vector must have the same number of dimensions as the geometry.");
             if (this->n < 2)
@@ -1495,7 +1495,7 @@ class Hypersphere : public GeometryND {
             // No faces here either: same convention as Hypersphere itself
             // (analytic closed shape, faces aren't needed).
             return GeometryND(this->n, sectionVerts, sectionEdges, {});
-        }
+        }*/
 
     private:
         // -----------------------------------------------------------------
@@ -1517,7 +1517,33 @@ class Hypersphere : public GeometryND {
             return Q;
         }
 
-        static GeometryND hypersphere(int n, float radius, int subdivs, std::vector<float> pointstamp = {}) {
+        static GridIndex hypersphere_topology(GridIndex i, const GridIndex& c){
+            if(i.size() > 1) i[1] %= c[1];                   // cucitura di theta
+            for(int k = i.size()-1; k > 1; --k)
+                if(i[k] == 0 || i[k] == c[k]-1){             // polo
+                    std::fill(i.begin()+1, i.begin()+k, 0);  // azzera gli angoli prima
+                    break;
+                }
+            return i;
+        }
+
+        static GeometryND sample_hypersphere(int n, float radius, std::vector<int> subdivs){
+            std::vector<float> start(n,-M_PI/2);
+            start[0] = radius;
+            start[1] = 0;
+
+            std::vector<float> step(n,1.0f);
+            step[1] = 2*M_PI/subdivs[1];
+            for(int i=1; i<n; i++) step[i] = M_PI/subdivs[i];
+
+            std::vector<float> end(n,M_PI/2);
+            end[0] = radius;
+            end[1] = 2*M_PI - step[1];
+
+            return sample_cartesian_domain(n, start, end, step, hypersphere_topology, hyperspherical_map);
+        }
+
+        /* static GeometryND hypersphere(int n, float radius, int subdivs, std::vector<float> pointstamp = {}) {
             const float MIN_PHI = -M_PI/2;
             const float MAX_PHI = M_PI/2;
             const float PHI_RANGE = MAX_PHI - MIN_PHI;
@@ -1626,7 +1652,7 @@ class Hypersphere : public GeometryND {
             else for (int v = 0; v < currSize; v++)
                 edges.push_back(SegmentND(previousHypersphereSection->verts[v], hypersphereSection.verts[v]));
             return edges;
-        }
+        } */
 };
 
 class HypersphericalGeometry : public GeometryND {
@@ -1813,7 +1839,7 @@ class LowHypersphere : public GeometryND {
             return edges;
         }
 }; 
-
+/*
 HypersphericalGeometry hypertorus(int n, float Radius, float radius, int subdivs, int subdivsPerSphere) {
     if (n < 2)
         throw invalid_argument("hypertorus: 'n' must be at least 2 to sweep a ring of hyperspheres.");
@@ -1847,7 +1873,7 @@ HypersphericalGeometry hypertorus(int n, float Radius, float radius, int subdivs
         hslices.push_back(slice);
     }
 
-    return HypersphericalGeometry(hslices, /*cyclic=*/true);
+    return HypersphericalGeometry(hslices, /*cyclic=* /true);
 }
 
 class LowHypertorus : public GeometryND {
@@ -2060,6 +2086,7 @@ class LowHyperspherinder : public GeometryND {
 };
 
 class LowHypercone : public GeometryND {
+
     public:
         int subdivs_r;
         int subdivs_h;
@@ -2129,3 +2156,4 @@ class LowHypercone : public GeometryND {
             return edges;
         }
 };
+*/
