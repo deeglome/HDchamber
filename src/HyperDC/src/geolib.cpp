@@ -287,6 +287,20 @@ PointND hyperspherical_map(const PointND& s){
     return x;
 }
 
+bool injective_hyperspherical(const PointND& s){
+    bool gimbal_lock_found = false;
+
+    for(int i=s.size()-1; i>0; i--){
+
+        if(gimbal_lock_found && std::abs(s(i)) > EPS)
+            return false;
+
+        if(std::abs(std::abs(s(i)) - M_PI/2) < EPS)
+            gimbal_lock_found = true;
+    }
+    return true;
+}
+
 class SegmentND {
     public:
         PointND start;
